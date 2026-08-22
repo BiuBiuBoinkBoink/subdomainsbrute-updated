@@ -26,6 +26,7 @@ if sys.version_info.major >= 3 and sys.version_info.minor >= 5:
     from lib.scanner_py3 import SubNameBrute
     from lib.common_py3 import load_dns_servers, load_next_sub, print_msg, get_out_file_name, \
         user_abort, wildcard_test, get_sub_file_path
+    from lib.ctlog import run_crtsh
     if platform.system() == 'Windows':
         if sys.version_info.minor >= 8 and hasattr(asyncio, 'WindowsProactorEventLoopPolicy'):
             asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
@@ -37,6 +38,7 @@ else:
     from lib.scanner_py2 import SubNameBrute
     from lib.common_py2 import load_dns_servers, load_next_sub, print_msg, get_out_file_name, \
         user_abort, wildcard_test, get_sub_file_path
+    run_crtsh = None
     if platform.system() == 'Windows':
         max_threads = 200
 
@@ -72,6 +74,15 @@ if __name__ == '__main__':
         else:
             domain = args[0]
         options.file = get_sub_file_path(options)
+
+        if run_crtsh is not None and not options.no_ctlog:
+            print('[+] Querying crt.sh certificate transparency logs')
+            try:
+                ct_count = run_crtsh(domain, dns_servers, tmp_dir)
+                print('[+] crt.sh: %s live subdomains found' % ct_count)
+            except Exception as e:
+                print('[+] crt.sh lookup failed: %s' % str(e))
+
         print('[+] Start %s scan process' % options.process)
         print('[+] Please wait while scanning ... \n')
         start_time = time.time()
@@ -124,6 +135,24 @@ if __name__ == '__main__':
         domain_count, scan_count.value, time.time() - start_time)
     print_msg(msg, line_feed=True)
     print('Output file is %s' % out_file_name)
+
+    if options.json_output:
+        import json
+        records = []
+        with open(out_file_name, 'r') as f:
+            for line in f:
+                line = line.rstrip('\n')
+                if not line.strip():
+                    continue
+                parts = line.split('\t')
+                host = parts[0].strip()
+                ips = [ip.strip() for ip in parts[1].split(',')] if len(parts) > 1 else []
+                records.append({'subdomain': host, 'ips': ips})
+        json_file_name = out_file_name.rsplit('.', 1)[0] + '.json'
+        with open(json_file_name, 'w') as f:
+            json.dump(records, f, indent=2)
+        print('JSON output file is %s' % json_file_name)
+
     try:
         shutil.rmtree(tmp_dir)
     except Exception as e:

@@ -20,6 +20,10 @@ def parse_args():
                       help='Disable get domain names from HTTPS cert, this can save some time')
     parser.add_option('-o', '--output', dest='output', default=None,
                       type='string', help='Output file name. default is {target}.txt')
+    parser.add_option('--no-ctlog', dest='no_ctlog', default=False, action='store_true',
+                      help='Disable passive lookup via crt.sh certificate transparency logs')
+    parser.add_option('--json', dest='json_output', default=False, action='store_true',
+                      help='Also write a {output}.json file with structured results')
 
     (options, args) = parser.parse_args()
     if len(args) < 1:

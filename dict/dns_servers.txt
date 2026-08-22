@@ -1,5 +1,15 @@
+# Global anycast resolvers (fast, reliable from most regions incl. Malaysia)
+1.1.1.1
+1.0.0.1
+8.8.8.8
+8.8.4.4
+9.9.9.9
+149.112.112.112
+208.67.222.222
+208.67.220.220
+
+# Original list (kept for diversity, all get liveness-tested at startup)
 119.29.29.29
-# 182.254.116.116
 223.5.5.5
 223.6.6.6
 114.114.115.115

@@ -1,3 +1,20 @@
+# subDomainsBrute (modernized fork) #
+
+This is a personal fork of [lijiejie/subDomainsBrute](https://github.com/lijiejie/subDomainsBrute).
+See CREDITS.md for original authorship. No LICENSE file exists upstream (all
+rights reserved by default), so this fork is kept private and is not
+redistributed further.
+
+Changes from upstream:
+* Dropped the `async_timeout` dependency, replaced with stdlib `asyncio.timeout` (Python 3.11+)
+* Bumped `dnspython` to current (2.8.0 at time of writing)
+* Refreshed `dict/dns_servers.txt` with Cloudflare / Google / Quad9 / OpenDNS resolvers
+* Added passive crt.sh certificate-transparency lookup (`lib/ctlog.py`, toggle with `--no-ctlog`)
+* Added `--json` structured output
+* Extended `dict/subnames_full.txt` with ~150 modern DevOps/self-hosted tool names
+
+---
+
 # subDomainsBrute 1.5 #
 
 A fast sub domain brute tool for pentesters, works with Python3.5+ or Python2.7.

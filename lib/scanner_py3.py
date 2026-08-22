@@ -11,7 +11,6 @@ import os
 import dns.asyncresolver
 from asyncio import PriorityQueue
 from .common import is_intranet
-from async_timeout import timeout
 
 
 if platform.system() == 'Windows':
@@ -141,11 +140,10 @@ class SubNameBrute(object):
 
 
     async def do_query(self, j, cur_domain):
-        async with timeout(10.2):
+        async with asyncio.timeout(10.2):
             return await self.resolvers[j].resolve(cur_domain, 'A')
-        # asyncio.wait_for did not work properly
-        # hang up in some cases, we use async_timeout instead
-        # return await asyncio.wait_for(self.resolvers[j].resolve(cur_domain, 'A', lifetime=8), timeout=9)
+        # asyncio.wait_for did not work properly, hangs up in some cases
+        # asyncio.timeout (stdlib, py3.11+) replaces the old async_timeout dependency
 
     async def scan(self, j):
         self.resolvers[j].nameservers = [self.dns_servers[j % self.dns_count]]
@@ -236,7 +234,7 @@ class SubNameBrute(object):
                     self.outfile.flush()
 
                     if not self.options.no_cert_check:
-                        async with timeout(10.0):
+                        async with asyncio.timeout(10.0):
                             await self.check_https_alt_names(cur_domain)
 
                     try:
